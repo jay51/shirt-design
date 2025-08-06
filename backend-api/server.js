@@ -52,19 +52,33 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'Server is running', timestamp: new Date().toISOString() });
 });
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('Error:', err);
-  res.status(500).json({ 
-    error: 'Internal server error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
-  });
+
+
+// Serve static files from React build
+const reactBuildPath = path.join(__dirname, '../client/build');
+app.use(express.static(reactBuildPath));
+
+// For any other route, serve index.html (React handles routing)
+app.get('*', (req, res) => {
+  console.log('hit react route')
+  res.sendFile(reactBuildPath);
 });
 
+
+
+// Error handling middleware
+// app.use((err, req, res, next) => {
+//   console.error('Error:', err);
+//   res.status(500).json({ 
+//     error: 'Internal server error',
+//     message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
+//   });
+// });
+
 // 404 handler
-app.use('*', (req, res) => {
-  res.status(404).json({ error: 'Route not found' });
-});
+// app.use('*', (req, res) => {
+//   res.status(404).json({ error: 'Route not found' });
+// });
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

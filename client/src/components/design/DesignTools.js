@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
-import { Type, Image, Palette, Plus, Trash2 } from 'lucide-react';
+import { Type, Image, Palette, Plus, Trash2, Upload, Loader } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { API_BASE_URL } from '../../contexts/AuthContext';
 
 const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement }) => {
+  const { token } = useAuth();
   const [activeTab, setActiveTab] = useState('text');
   const [textInput, setTextInput] = useState('');
   const [fontSize, setFontSize] = useState(16);
   const [textColor, setTextColor] = useState('#000000');
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const addTextElement = () => {
     if (!textInput.trim()) return;
@@ -36,6 +41,81 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
     });
 
     setTextInput('');
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please select a valid image file (JPEG, PNG, GIF, or WebP)');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image file size must be less than 5MB');
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const response = await fetch(`${API_BASE_URL}/designs/upload-image`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        // Construct the full image URL from the backend response
+        const fullImageUrl = `${API_BASE_URL.replace('/api', '')}${data.imageUrl}`;
+
+        // Add the uploaded image to the design
+        const newElement = {
+          type: 'image',
+          content: fullImageUrl, // Full URL for the image
+          position: { x: 100, y: 100 },
+          size: { width: 150, height: 150 }, // Default size
+          rotation: 0,
+          style: {
+            opacity: 1
+          },
+          zIndex: design.elements.front.length + 1
+        };
+
+        onUpdateDesign({
+          ...design,
+          elements: {
+            ...design.elements,
+            front: [...design.elements.front, newElement]
+          }
+        });
+
+        alert('Image uploaded successfully!');
+      } else {
+        const errorData = await response.json();
+        alert(`Upload failed: ${errorData.error || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert('Error uploading image. Please try again.');
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+      // Reset the file input
+      event.target.value = '';
+    }
   };
 
   const updateSelectedElement = (updates) => {
@@ -168,6 +248,24 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
             </div>
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Rotation
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="360"
+              value="0"
+              onChange={(e) => {
+                // This will be used when adding new text
+                // For existing text, rotation is handled in the edit section below
+              }}
+              className="w-full"
+            />
+            <span className="text-sm text-gray-600">0°</span>
+          </div>
+
           {selectedEl && selectedEl.type === 'text' && (
             <div className="border-t pt-4">
               <h4 className="font-medium mb-3">Edit Selected Text</h4>
@@ -211,12 +309,119 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Rotation
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    value={selectedEl.rotation || 0}
+                    onChange={(e) => updateSelectedElement({
+                      rotation: parseInt(e.target.value)
+                    })}
+                    className="w-full"
+                  />
+                  <span className="text-sm text-gray-600">{selectedEl.rotation || 0}°</span>
+                </div>
+
                 <button
                   onClick={deleteSelectedElement}
                   className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center justify-center space-x-2"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span>Delete Element</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Image Tools */}
+      {activeTab === 'image' && (
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Upload Image
+            </label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+              {isUploading ? (
+                <div className="space-y-3">
+                  <Loader className="h-8 w-8 text-blue-500 animate-spin mx-auto" />
+                  <p className="text-sm text-gray-600">Uploading image...</p>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-blue-500 h-2 rounded-full transition-all duration-300" 
+                      style={{ width: `${uploadProgress}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600 mb-2">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-gray-500 mb-4">
+                    PNG, JPG, GIF, WebP up to 5MB
+                  </p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    id="image-upload"
+                    disabled={isUploading}
+                  />
+                  <label
+                    htmlFor="image-upload"
+                    className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 cursor-pointer disabled:opacity-50"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Choose Image
+                  </label>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {selectedEl && selectedEl.type === 'image' && (
+            <div className="border-t pt-4">
+              <h4 className="font-medium mb-3">Edit Selected Image</h4>
+              <div className="space-y-3">
+                <div className="flex items-center space-x-3">
+                  <img
+                    src={selectedEl.content}
+                    alt="Selected"
+                    className="w-16 h-16 object-cover rounded border"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Opacity
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={(selectedEl.style.opacity || 1) * 100}
+                    onChange={(e) => updateSelectedElement({
+                      style: { ...selectedEl.style, opacity: parseInt(e.target.value) / 100 }
+                    })}
+                    className="w-full"
+                  />
+                  <span className="text-sm text-gray-600">{Math.round((selectedEl.style.opacity || 1) * 100)}%</span>
+                </div>
+
+                <button
+                  onClick={deleteSelectedElement}
+                  className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center justify-center space-x-2"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span>Delete Image</span>
                 </button>
               </div>
             </div>

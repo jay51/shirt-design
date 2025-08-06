@@ -44,8 +44,8 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
   const saveDesign = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/designs`, {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/designs/${design._id}`, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -55,6 +55,7 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
 
       if (response.ok) {
         const data = await response.json();
+        setDesign(data.design);
         alert('Design saved successfully!');
       } else {
         alert('Failed to save design');

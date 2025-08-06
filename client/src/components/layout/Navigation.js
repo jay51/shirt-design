@@ -6,7 +6,6 @@ const Navigation = ({ currentPage, onNavigate, user, onLogout }) => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home },
-    { id: 'studio', label: 'Design Studio', icon: Paintbrush },
     { id: 'gallery', label: 'Gallery', icon: Eye }
   ];
 

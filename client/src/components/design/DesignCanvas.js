@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 
-const DesignCanvas = ({ design, onUpdateDesign, selectedElement, onSelectElement }) => {
+const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, onSelectElement }) => {
   const canvasRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -26,19 +26,13 @@ const DesignCanvas = ({ design, onUpdateDesign, selectedElement, onSelectElement
     const x = e.clientX - rect.left - dragOffset.x;
     const y = e.clientY - rect.top - dragOffset.y;
     
-    const updatedElements = [...design.elements.front];
-    updatedElements[selectedElement] = {
-      ...updatedElements[selectedElement],
+    const currentElements = [...design.elements[currentSide]];
+    currentElements[selectedElement] = {
+      ...currentElements[selectedElement],
       position: { x: Math.max(0, x), y: Math.max(0, y) }
     };
     
-    onUpdateDesign({
-      ...design,
-      elements: {
-        ...design.elements,
-        front: updatedElements
-      }
-    });
+    onUpdateElements(currentElements);
   };
 
   const handleMouseUp = () => {
@@ -48,7 +42,7 @@ const DesignCanvas = ({ design, onUpdateDesign, selectedElement, onSelectElement
   return (
     <div className="relative">
       <div className="text-center mb-4">
-        <h3 className="text-lg font-semibold text-gray-800">Design Preview</h3>
+        <h3 className="text-lg font-semibold text-gray-800">Design Preview - {currentSide.charAt(0).toUpperCase() + currentSide.slice(1)}</h3>
         <p className="text-gray-600">Click elements to select and drag to move</p>
       </div>
       
@@ -66,20 +60,16 @@ const DesignCanvas = ({ design, onUpdateDesign, selectedElement, onSelectElement
       >
         {/* Shirt silhouette */}
         <div className="absolute inset-0 opacity-10">
-            <svg viewBox="0 0 400 500" className="w-full h-full" fill="currentColor">
-                <path d="
-                    M100 50 Q90 10 50 10 Q10 10 0 60
-                    L0 100 Q30 100 30 130 L30 450 Q30 480 60 480
-                    H340 Q370 480 370 450 L370 130 Q370 100 400 100
-                    V60 Q390 10 350 10 Q310 10 300 50
-                    H260 Q240 20 200 20 Q160 20 140 50
-                    H100 Z" />
-            </svg>
-
+          <svg viewBox="0 0 400 500" className="w-full h-full">
+            <path
+              d="M50 100 Q50 50 100 50 L150 50 Q170 30 230 30 Q270 30 300 50 L350 50 Q400 50 400 100 L400 150 Q380 150 380 170 L380 450 Q380 480 350 480 L50 480 Q20 480 20 450 L20 170 Q20 150 0 150 L0 100 Q0 50 50 50"
+              fill="currentColor"
+            />
+          </svg>
         </div>
 
-        {/* Design elements */}
-        {design.elements.front.map((element, index) => (
+        {/* Design elements for current side */}
+        {design.elements[currentSide].map((element, index) => (
           <div
             key={index}
             className={`absolute cursor-move ${selectedElement === index ? 'ring-2 ring-blue-500' : ''}`}

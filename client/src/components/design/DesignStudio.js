@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Send } from 'lucide-react';
+import { Save, Send, Shirt } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 import DesignCanvas from './DesignCanvas';
@@ -31,6 +31,7 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
   const [selectedElement, setSelectedElement] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
+  const [currentSide, setCurrentSide] = useState('front'); // 'front' or 'back'
 
   // If a selectedDesign is provided, use it as the initial state and clear after loading
   useEffect(() => {
@@ -68,6 +69,23 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
     }
   };
 
+  const updateDesign = (updates) => {
+    setDesign(prevDesign => ({
+      ...prevDesign,
+      ...updates
+    }));
+  };
+
+  const updateElements = (newElements) => {
+    setDesign(prevDesign => ({
+      ...prevDesign,
+      elements: {
+        ...prevDesign.elements,
+        [currentSide]: newElements
+      }
+    }));
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="mb-8">
@@ -101,10 +119,42 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
           <input
             type="text"
             value={design.title}
-            onChange={(e) => setDesign({ ...design, title: e.target.value })}
+            onChange={(e) => updateDesign({ title: e.target.value })}
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Design title..."
           />
+        </div>
+
+        {/* Front/Back Toggle */}
+        <div className="mt-4 flex items-center space-x-4">
+          <span className="text-sm font-medium text-gray-700">Design Side:</span>
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => setCurrentSide('front')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                currentSide === 'front'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Shirt className="h-4 w-4 inline mr-2" />
+              Front
+            </button>
+            <button
+              onClick={() => setCurrentSide('back')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                currentSide === 'back'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Shirt className="h-4 w-4 inline mr-2" />
+              Back
+            </button>
+          </div>
+          <span className="text-sm text-gray-500">
+            {design.elements[currentSide].length} elements on {currentSide}
+          </span>
         </div>
       </div>
 
@@ -114,7 +164,8 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
           <div className="bg-white rounded-lg shadow-lg p-6">
             <DesignCanvas
               design={design}
-              onUpdateDesign={setDesign}
+              currentSide={currentSide}
+              onUpdateElements={updateElements}
               selectedElement={selectedElement}
               onSelectElement={setSelectedElement}
             />
@@ -125,7 +176,9 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
         <div className="lg:col-span-1">
           <DesignTools
             design={design}
-            onUpdateDesign={setDesign}
+            currentSide={currentSide}
+            onUpdateDesign={updateDesign}
+            onUpdateElements={updateElements}
             selectedElement={selectedElement}
             onSelectElement={setSelectedElement}
           />

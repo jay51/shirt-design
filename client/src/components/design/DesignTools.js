@@ -3,7 +3,7 @@ import { Type, Image, Palette, Plus, Trash2, Upload, Loader } from 'lucide-react
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
-const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement }) => {
+const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, selectedElement, onSelectElement }) => {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState('text');
   const [textInput, setTextInput] = useState('');
@@ -15,6 +15,7 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
   const addTextElement = () => {
     if (!textInput.trim()) return;
 
+    const currentElements = [...design.elements[currentSide]];
     const newElement = {
       type: 'text',
       content: textInput,
@@ -29,17 +30,10 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
         textAlign: 'left',
         opacity: 1
       },
-      zIndex: design.elements.front.length + 1
+      zIndex: currentElements.length + 1
     };
 
-    onUpdateDesign({
-      ...design,
-      elements: {
-        ...design.elements,
-        front: [...design.elements.front, newElement]
-      }
-    });
-
+    onUpdateElements([...currentElements, newElement]);
     setTextInput('');
   };
 
@@ -77,11 +71,12 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
 
       if (response.ok) {
         const data = await response.json();
-
+        
         // Construct the full image URL from the backend response
         const fullImageUrl = `${API_BASE_URL.replace('/api', '')}${data.imageUrl}`;
-
-        // Add the uploaded image to the design
+        
+        // Add the uploaded image to the current side
+        const currentElements = [...design.elements[currentSide]];
         const newElement = {
           type: 'image',
           content: fullImageUrl, // Full URL for the image
@@ -91,17 +86,10 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
           style: {
             opacity: 1
           },
-          zIndex: design.elements.front.length + 1
+          zIndex: currentElements.length + 1
         };
 
-        onUpdateDesign({
-          ...design,
-          elements: {
-            ...design.elements,
-            front: [...design.elements.front, newElement]
-          }
-        });
-
+        onUpdateElements([...currentElements, newElement]);
         alert('Image uploaded successfully!');
       } else {
         const errorData = await response.json();
@@ -121,42 +109,28 @@ const DesignTools = ({ design, onUpdateDesign, selectedElement, onSelectElement 
   const updateSelectedElement = (updates) => {
     if (selectedElement === null) return;
 
-    const updatedElements = [...design.elements.front];
-    updatedElements[selectedElement] = {
-      ...updatedElements[selectedElement],
+    const currentElements = [...design.elements[currentSide]];
+    currentElements[selectedElement] = {
+      ...currentElements[selectedElement],
       ...updates
     };
 
-    onUpdateDesign({
-      ...design,
-      elements: {
-        ...design.elements,
-        front: updatedElements
-      }
-    });
+    onUpdateElements(currentElements);
   };
 
   const deleteSelectedElement = () => {
     if (selectedElement === null) return;
 
-    const updatedElements = design.elements.front.filter((_, index) => index !== selectedElement);
-    
-    onUpdateDesign({
-      ...design,
-      elements: {
-        ...design.elements,
-        front: updatedElements
-      }
-    });
-
+    const currentElements = design.elements[currentSide].filter((_, index) => index !== selectedElement);
+    onUpdateElements(currentElements);
     onSelectElement(null);
   };
 
-  const selectedEl = selectedElement !== null ? design.elements.front[selectedElement] : null;
+  const selectedEl = selectedElement !== null ? design.elements[currentSide][selectedElement] : null;
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-lg font-semibold mb-4">Design Tools</h3>
+      <h3 className="text-lg font-semibold mb-4">Design Tools - {currentSide.charAt(0).toUpperCase() + currentSide.slice(1)}</h3>
       
       {/* Tool Tabs */}
       <div className="flex space-x-1 mb-4">

@@ -10,6 +10,7 @@ import DesignStudio from './components/design/DesignStudio';
 const App = () => {
   const [authMode, setAuthMode] = useState('login');
   const [currentPage, setCurrentPage] = useState('dashboard');
+  const [selectedDesign, setSelectedDesign] = useState(null);
 
   return (
     <AuthProvider>
@@ -18,12 +19,14 @@ const App = () => {
         setAuthMode={setAuthMode}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
+        selectedDesign={selectedDesign}
+        setSelectedDesign={setSelectedDesign}
       />
     </AuthProvider>
   );
 };
 
-const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage }) => {
+const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage, selectedDesign, setSelectedDesign }) => {
   const { user, logout, isLoading } = useAuth();
 
   if (isLoading) {
@@ -49,6 +52,12 @@ const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage }) => {
     );
   }
 
+  // Handler to view a design in the studio
+  const handleViewDesign = (design) => {
+    setSelectedDesign(design);
+    setCurrentPage('studio');
+  };
+
   return (
     <div className="min-h-screen bg-gray-100">
       <Navigation
@@ -60,10 +69,10 @@ const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage }) => {
       
       <main>
         {currentPage === 'dashboard' && (
-          <Dashboard onNavigate={setCurrentPage} />
+          <Dashboard onNavigate={setCurrentPage} onViewDesign={handleViewDesign} />
         )}
         {currentPage === 'studio' && (
-          <DesignStudio />
+          <DesignStudio selectedDesign={selectedDesign} clearSelectedDesign={() => setSelectedDesign(null)} />
         )}
         {currentPage === 'gallery' && (
           <div className="max-w-7xl mx-auto px-4 py-8">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Save, Send } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
@@ -6,29 +6,40 @@ import DesignCanvas from './DesignCanvas';
 import DesignTools from './DesignTools';
 import SendDesignModal from './SendDesignModal';
 
-const DesignStudio = () => {
+const defaultDesign = {
+  title: 'New Design',
+  description: '',
+  shirtStyle: 't-shirt',
+  shirtColor: '#FFFFFF',
+  shirtSize: 'M',
+  designArea: 'front',
+  elements: {
+    front: [],
+    back: []
+  },
+  canvas: {
+    width: 400,
+    height: 500,
+    backgroundColor: 'transparent'
+  },
+  status: 'draft'
+};
+
+const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
   const { user, token } = useAuth();
-  const [design, setDesign] = useState({
-    title: 'New Design',
-    description: '',
-    shirtStyle: 't-shirt',
-    shirtColor: '#FFFFFF',
-    shirtSize: 'M',
-    designArea: 'front',
-    elements: {
-      front: [],
-      back: []
-    },
-    canvas: {
-      width: 400,
-      height: 500,
-      backgroundColor: 'transparent'
-    },
-    status: 'draft'
-  });
+  const [design, setDesign] = useState(selectedDesign || defaultDesign);
   const [selectedElement, setSelectedElement] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
+
+  // If a selectedDesign is provided, use it as the initial state and clear after loading
+  useEffect(() => {
+    if (selectedDesign) {
+      setDesign(selectedDesign);
+      if (clearSelectedDesign) clearSelectedDesign();
+    }
+    // eslint-disable-next-line
+  }, [selectedDesign]);
 
   const saveDesign = async () => {
     setIsSaving(true);

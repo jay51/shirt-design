@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Shirt, Paintbrush, Mail, Eye, Plus } from 'lucide-react';
+import { Shirt, Paintbrush, Mail, Eye, Plus, Trash } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
-const Dashboard = ({ onNavigate }) => {
+const Dashboard = ({ onNavigate, onViewDesign }) => {
   const { user, token } = useAuth();
   const [designs, setDesigns] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -28,6 +28,25 @@ const Dashboard = ({ onNavigate }) => {
       console.error('Error fetching designs:', error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this design?')) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (response.ok) {
+        setDesigns(designs.filter(d => d._id !== id));
+      } else {
+        alert('Failed to delete design');
+      }
+    } catch (error) {
+      alert('Error deleting design');
     }
   };
 
@@ -147,13 +166,20 @@ const Dashboard = ({ onNavigate }) => {
                 </div>
 
                 <div className="flex space-x-2">
-                  <button className="flex-1 px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100">
+                  <button
+                    className="flex-1 px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100"
+                    onClick={() => onViewDesign(design)}
+                  >
                     <Eye className="h-4 w-4 inline mr-1" />
                     View
                   </button>
-                  <button className="flex-1 px-3 py-2 text-sm bg-green-50 text-green-700 rounded-lg hover:bg-green-100">
-                    <Paintbrush className="h-4 w-4 inline mr-1" />
-                    Edit
+
+                  <button
+                    className="flex-1 px-3 py-2 text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100"
+                    onClick={() => handleDelete(design._id)}
+                  >
+                    <Trash className="h-4 w-4 inline mr-1" />
+                    Delete
                   </button>
                 </div>
               </div>

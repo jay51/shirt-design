@@ -1,0 +1,141 @@
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { API_BASE_URL } from '../../contexts/AuthContext';
+
+const SendDesignModal = ({ design, onClose, onSend }) => {
+  const { token } = useAuth();
+  const [formData, setFormData] = useState({
+    quantity: 1,
+    specialInstructions: ''
+  });
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSending(true);
+
+    try {
+      // First save the design
+      const saveResponse = await fetch(`${API_BASE_URL}/designs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          ...design,
+          status: 'completed'
+        })
+      });
+
+      if (saveResponse.ok) {
+        const savedDesign = await saveResponse.json();
+        
+        // Then send the design email
+        const emailResponse = await fetch(`${API_BASE_URL}/email/send-design/${savedDesign.design._id}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            orderDetails: {
+              quantity: formData.quantity
+            },
+            specialInstructions: formData.specialInstructions
+          })
+        });
+
+        if (emailResponse.ok) {
+          onSend();
+        } else {
+          alert('Failed to send design');
+        }
+      } else {
+        alert('Failed to save design');
+      }
+    } catch (error) {
+      console.error('Send error:', error);
+      alert('Error sending design');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-gray-900">Send Design to Print</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Quantity
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="100"
+              value={formData.quantity}
+              onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value) })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Special Instructions (Optional)
+            </label>
+            <textarea
+              value={formData.specialInstructions}
+              onChange={(e) => setFormData({ ...formData, specialInstructions: e.target.value })}
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Any special printing instructions..."
+            />
+          </div>
+
+          <div className="bg-blue-50 p-4 rounded-lg">
+            <h3 className="font-medium text-blue-900 mb-2">Order Summary</h3>
+            <div className="text-sm text-blue-800 space-y-1">
+              <p><strong>Design:</strong> {design.title}</p>
+              <p><strong>Style:</strong> {design.shirtStyle}</p>
+              <p><strong>Color:</strong> {design.shirtColor}</p>
+              <p><strong>Size:</strong> {design.shirtSize}</p>
+              <p><strong>Quantity:</strong> {formData.quantity}</p>
+            </div>
+          </div>
+
+          <div className="flex space-x-3 pt-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSending}
+              className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+            >
+              {isSending ? 'Sending...' : 'Send Design'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default SendDesignModal; 

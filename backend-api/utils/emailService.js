@@ -5,7 +5,7 @@ const nodemailer = require('nodemailer');
 const createTransporter = () => {
   // Gmail configuration (you can change this to your preferred email service)
   if (process.env.EMAIL_SERVICE === 'gmail') {
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       service: 'gmail',
       auth: {
         user: process.env.EMAIL_USER,
@@ -15,7 +15,7 @@ const createTransporter = () => {
   }
 
   // SMTP configuration for other email services
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: process.env.SMTP_PORT || 587,
     secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
@@ -43,6 +43,7 @@ const sendEmail = async ({ to, subject, html, text, attachments = [] }) => {
     const info = await transporter.sendMail(mailOptions);
     console.log('Email sent successfully:', info.messageId);
     return info;
+
   } catch (error) {
     console.error('Email sending failed:', error);
     throw error;

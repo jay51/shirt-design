@@ -16,48 +16,49 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
     setIsSending(true);
 
     try {
-      // First save the design
-      const saveResponse = await fetch(`${API_BASE_URL}/designs`, {
+      // Ensure design is saved: create or update
+      let designId = design._id;
+      if (!designId) {
+        // Create
+        const createResponse = await fetch(`${API_BASE_URL}/designs`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ ...design })
+        });
+        if (!createResponse.ok) {
+          throw new Error('Failed to save design');
+        }
+        const created = await createResponse.json();
+        designId = created.design._id;
+      }
+
+      // Make order via designs endpoint
+      const orderResponse = await fetch(`${API_BASE_URL}/designs/${designId}/make-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          ...design,
-          status: 'completed'
+          orderDetails: { quantity: formData.quantity },
+          specialInstructions: formData.specialInstructions,
+          // By default, the backend will email; can toggle with sendEmail flag
+          sendEmail: true
         })
       });
 
-      if (saveResponse.ok) {
-        const savedDesign = await saveResponse.json();
-        
-        // Then send the design email
-        const emailResponse = await fetch(`${API_BASE_URL}/email/send-design/${savedDesign.design._id}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            orderDetails: {
-              quantity: formData.quantity
-            },
-            specialInstructions: formData.specialInstructions
-          })
-        });
-
-        if (emailResponse.ok) {
-          onSend();
-        } else {
-          alert('Failed to send design');
-        }
+      if (orderResponse.ok) {
+        onSend();
       } else {
-        alert('Failed to save design');
+        const err = await orderResponse.json();
+        alert(err.error || 'Failed to make order');
       }
     } catch (error) {
       console.error('Send error:', error);
-      alert('Error sending design');
+      alert(error.message || 'Error sending design');
     } finally {
       setIsSending(false);
     }

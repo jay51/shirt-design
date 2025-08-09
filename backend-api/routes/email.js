@@ -7,56 +7,6 @@ const { sendDesignEmail } = require('../utils/emailService');
 
 const router = express.Router();
 
-// Send design to business email
-router.post('/send-design/:id', authMiddleware, async (req, res) => {
-  try {
-    const { customerInfo, orderDetails, specialInstructions } = req.body;
-    
-    const design = await Design.findById(req.params.id).populate('user', 'firstName lastName email');
-    
-    if (!design) {
-      return res.status(404).json({ error: 'Design not found' });
-    }
-
-    // Check ownership
-    if (design.user._id.toString() !== req.user.userId) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-
-    // Update design with order info
-    design.orderInfo = {
-      quantity: orderDetails?.quantity || 1,
-      customerEmail: customerInfo?.email || design.user.email,
-      customerName: `${customerInfo?.firstName || design.user.firstName} ${customerInfo?.lastName || design.user.lastName}`,
-      shippingAddress: customerInfo?.shippingAddress || {},
-      orderDate: new Date(),
-      specialInstructions: specialInstructions || ''
-    };
-    
-    design.status = 'ordered';
-    await design.save();
-
-    // Send email with design details
-    await sendDesignEmail({
-      design,
-      customerInfo: customerInfo || {
-        firstName: design.user.firstName,
-        lastName: design.user.lastName,
-        email: design.user.email
-      },
-      orderDetails: orderDetails || { quantity: 1 },
-      specialInstructions
-    });
-
-    res.json({
-      message: 'Design sent successfully',
-      orderId: design._id
-    });
-  } catch (error) {
-    console.error('Send design error:', error);
-    res.status(500).json({ error: 'Failed to send design' });
-  }
-});
 
 // Send design completion notification to customer
 router.post('/notify-customer/:id', async (req, res) => {

@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const Design = require('../models/Design');
 const User = require('../models/User');
+const { sendDesignEmail } = require('../utils/emailService');
 const { authMiddleware } = require('../middleware/auth');
 
 const router = express.Router();
@@ -284,6 +285,58 @@ router.post('/upload-image', authMiddleware, upload.single('image'), (req, res) 
   } catch (error) {
     console.error('Image upload error:', error);
     res.status(500).json({ error: 'Failed to upload image' });
+  }
+});
+
+// Make order for a design (creates order info and optionally sends email)
+router.post('/:id/make-order', authMiddleware, async (req, res) => {
+  try {
+    const { customerInfo, orderDetails, specialInstructions, sendEmail = true } = req.body;
+
+    const design = await Design.findById(req.params.id).populate('user', 'firstName lastName email');
+    if (!design) {
+      return res.status(404).json({ error: 'Design not found' });
+    }
+
+    // Ownership check
+    if (design.user._id.toString() !== req.user.userId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Update design with order info and status
+    design.orderInfo = {
+      quantity: orderDetails?.quantity || 1,
+      customerEmail: customerInfo?.email || design.user.email,
+      customerName: `${customerInfo?.firstName || design.user.firstName} ${customerInfo?.lastName || design.user.lastName}`,
+      shippingAddress: customerInfo?.shippingAddress || {},
+      orderDate: new Date(),
+      specialInstructions: specialInstructions || ''
+    };
+    design.status = 'ordered';
+    await design.save();
+
+    // Optionally send email notification
+    if (sendEmail) {
+      await sendDesignEmail({
+        design,
+        customerInfo: customerInfo || {
+          firstName: design.user.firstName,
+          lastName: design.user.lastName,
+          email: design.user.email
+        },
+        orderDetails: orderDetails || { quantity: 1 },
+        specialInstructions
+      });
+    }
+
+    return res.json({
+      message: 'Order created successfully',
+      designId: design._id,
+      status: design.status
+    });
+  } catch (error) {
+    console.error('Make order error:', error);
+    return res.status(500).json({ error: 'Failed to create order' });
   }
 });
 

@@ -34,6 +34,8 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
     };
 
     onUpdateElements([...currentElements, newElement]);
+    // Select the newly added element
+    onSelectElement(currentElements.length);
     setTextInput('');
   };
 
@@ -132,6 +134,50 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
     <div className="bg-white rounded-lg shadow-lg p-6">
       <h3 className="text-lg font-semibold mb-4">Design Tools - {currentSide.charAt(0).toUpperCase() + currentSide.slice(1)}</h3>
       
+      {/* Shirt settings (moved from tab to top) */}
+      <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Shirt Color</label>
+          <select
+            value={design.shirtColor}
+            onChange={(e) => onUpdateDesign({ shirtColor: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="#FFFFFF">White</option>
+            <option value="#000000">Black</option>
+            <option value="#0000FF">Blue</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Shirt Style</label>
+          <select
+            value={design.shirtStyle}
+            onChange={(e) => onUpdateDesign({ shirtStyle: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="t-shirt">T-Shirt</option>
+            <option value="hoodie">Hoodie</option>
+            <option value="tank-top">Tank Top</option>
+            <option value="long-sleeve">Long Sleeve</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Size</label>
+          <select
+            value={design.shirtSize}
+            onChange={(e) => onUpdateDesign({ shirtSize: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        </div>
+      </div>
+
       {/* Tool Tabs */}
       <div className="flex space-x-1 mb-4">
         <button
@@ -156,17 +202,7 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
           <Image className="h-4 w-4" />
           <span>Image</span>
         </button>
-        <button
-          onClick={() => setActiveTab('shirt')}
-          className={`px-4 py-2 rounded-lg flex items-center space-x-2 ${
-            activeTab === 'shirt'
-              ? 'bg-blue-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
-        >
-          <Palette className="h-4 w-4" />
-          <span>Shirt</span>
-        </button>
+        {/* Shirt tab removed; controls are now at the top */}
       </div>
 
       {/* Text Tools */}
@@ -193,52 +229,6 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Font Size
-              </label>
-              <input
-                type="range"
-                min="8"
-                max="72"
-                value={fontSize}
-                onChange={(e) => setFontSize(parseInt(e.target.value))}
-                className="w-full"
-              />
-              <span className="text-sm text-gray-600">{fontSize}px</span>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Color
-              </label>
-              <input
-                type="color"
-                value={textColor}
-                onChange={(e) => setTextColor(e.target.value)}
-                className="w-full h-10 border border-gray-300 rounded-lg"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Rotation
-            </label>
-            <input
-              type="range"
-              min="0"
-              max="360"
-              value="0"
-              onChange={(e) => {
-                // This will be used when adding new text
-                // For existing text, rotation is handled in the edit section below
-              }}
-              className="w-full"
-            />
-            <span className="text-sm text-gray-600">0°</span>
-          </div>
 
           {selectedEl && selectedEl.type === 'text' && (
             <div className="border-t pt-4">
@@ -404,55 +394,7 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
       )}
 
       {/* Shirt Tools */}
-      {activeTab === 'shirt' && (
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Shirt Color
-            </label>
-            <input
-              type="color"
-              value={design.shirtColor}
-              onChange={(e) => onUpdateDesign({ ...design, shirtColor: e.target.value })}
-              className="w-full h-12 border border-gray-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Shirt Style
-            </label>
-            <select
-              value={design.shirtStyle}
-              onChange={(e) => onUpdateDesign({ ...design, shirtStyle: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="t-shirt">T-Shirt</option>
-              <option value="hoodie">Hoodie</option>
-              <option value="tank-top">Tank Top</option>
-              <option value="long-sleeve">Long Sleeve</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Size
-            </label>
-            <select
-              value={design.shirtSize}
-              onChange={(e) => onUpdateDesign({ ...design, shirtSize: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="XS">XS</option>
-              <option value="S">S</option>
-              <option value="M">M</option>
-              <option value="L">L</option>
-              <option value="XL">XL</option>
-              <option value="XXL">XXL</option>
-            </select>
-          </div>
-        </div>
-      )}
+      {/* The Shirt tools section is now moved to the top of the panel */}
     </div>
   );
 };

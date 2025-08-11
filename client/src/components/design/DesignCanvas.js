@@ -58,15 +58,17 @@ const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, 
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       >
-        {/* Shirt silhouette */}
-        <div className="absolute inset-0 opacity-10">
-          <svg viewBox="0 0 400 500" className="w-full h-full">
-            <path
-              d="M50 100 Q50 50 100 50 L150 50 Q170 30 230 30 Q270 30 300 50 L350 50 Q400 50 400 100 L400 150 Q380 150 380 170 L380 450 Q380 480 350 480 L50 480 Q20 480 20 450 L20 170 Q20 150 0 150 L0 100 Q0 50 50 50"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
+        {/* Shirt silhouette as background image */}
+        <div
+          className="absolute inset-0 opacity-100 pointer-events-none"
+          style={{
+            backgroundImage: currentSide === 'front' ? `url('/images/blue-front.png')` : `url('/images/blue-back.png')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            width: '100%',
+            height: '100%',
+          }}
+        />
 
         {/* Design elements for current side */}
         {design.elements[currentSide].map((element, index) => (

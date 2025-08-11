@@ -19,8 +19,8 @@ const defaultDesign = {
     back: []
   },
   canvas: {
-    width: 400,
-    height: 500,
+    width: 500,
+    height: 600,
     backgroundColor: 'transparent'
   },
   status: 'draft'

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Shirt, Paintbrush, Mail, Eye, Plus, Trash } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
-const Dashboard = ({ onNavigate, onViewDesign }) => {
+const Dashboard = () => {
   const { user, token } = useAuth();
+  const navigate = useNavigate();
   const [designs, setDesigns] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -50,6 +52,14 @@ const Dashboard = ({ onNavigate, onViewDesign }) => {
     }
   };
 
+  const handleCreateNewDesign = () => {
+    navigate('/studio');
+  };
+
+  const handleViewDesign = (design) => {
+    navigate(`/studio/${design._id}`);
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-64">
@@ -69,7 +79,7 @@ const Dashboard = ({ onNavigate, onViewDesign }) => {
         </div>
         
         <button
-          onClick={() => onNavigate('studio')}
+          onClick={handleCreateNewDesign}
           className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center space-x-2"
         >
           <Plus className="h-5 w-5" />
@@ -133,7 +143,7 @@ const Dashboard = ({ onNavigate, onViewDesign }) => {
           <h3 className="text-lg font-medium text-gray-900 mb-2">No designs yet</h3>
           <p className="text-gray-600 mb-6">Start creating your first custom shirt design</p>
           <button
-            onClick={() => onNavigate('studio')}
+            onClick={handleCreateNewDesign}
             className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
           >
             Create Your First Design
@@ -168,7 +178,7 @@ const Dashboard = ({ onNavigate, onViewDesign }) => {
                 <div className="flex space-x-2">
                   <button
                     className="flex-1 px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100"
-                    onClick={() => onViewDesign(design)}
+                    onClick={() => handleViewDesign(design)}
                   >
                     <Eye className="h-4 w-4 inline mr-1" />
                     View

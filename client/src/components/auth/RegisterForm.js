@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Shirt } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
-const RegisterForm = ({ onToggle }) => {
+const RegisterForm = ({ onToggleMode }) => {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -152,7 +152,7 @@ const RegisterForm = ({ onToggle }) => {
           <p className="text-gray-600">
             Already have an account?{' '}
             <button
-              onClick={() => onToggle('login')}
+              onClick={() => onToggleMode('login')}
               className="text-indigo-600 hover:text-indigo-500 font-medium"
             >
               Sign in

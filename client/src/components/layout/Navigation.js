@@ -1,13 +1,33 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Shirt, Home, Paintbrush, Eye, User, LogOut, Menu, X } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
-const Navigation = ({ currentPage, onNavigate, user, onLogout }) => {
+const Navigation = ({ user }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { logout } = useAuth();
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: Home },
-    { id: 'gallery', label: 'Gallery', icon: Eye }
+    { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
+    { id: 'gallery', label: 'Gallery', icon: Eye, path: '/gallery' }
   ];
+
+  const handleNavigation = (path) => {
+    navigate(path);
+    setIsMobileMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const isActivePage = (path) => {
+    return location.pathname === path || 
+           (path === '/dashboard' && location.pathname === '/');
+  };
 
   return (
     <nav className="bg-white shadow-lg">
@@ -26,9 +46,9 @@ const Navigation = ({ currentPage, onNavigate, user, onLogout }) => {
               return (
                 <button
                   key={item.id}
-                  onClick={() => onNavigate(item.id)}
+                  onClick={() => handleNavigation(item.path)}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors ${
-                    currentPage === item.id
+                    isActivePage(item.path)
                       ? 'bg-blue-100 text-blue-700'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
@@ -51,7 +71,7 @@ const Navigation = ({ currentPage, onNavigate, user, onLogout }) => {
             </div>
             
             <button
-              onClick={onLogout}
+              onClick={handleLogout}
               className="flex items-center space-x-2 px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
             >
               <LogOut className="h-5 w-5" />
@@ -77,12 +97,9 @@ const Navigation = ({ currentPage, onNavigate, user, onLogout }) => {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => {
-                      onNavigate(item.id);
-                      setIsMobileMenuOpen(false);
-                    }}
+                    onClick={() => handleNavigation(item.path)}
                     className={`w-full flex items-center space-x-3 px-4 py-2 rounded-lg ${
-                      currentPage === item.id
+                      isActivePage(item.path)
                         ? 'bg-blue-100 text-blue-700'
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}

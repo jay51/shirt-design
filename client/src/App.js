@@ -1,33 +1,26 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import LoginForm from './components/auth/LoginForm';
 import RegisterForm from './components/auth/RegisterForm';
 import Navigation from './components/layout/Navigation';
 import Dashboard from './components/dashboard/Dashboard';
 import DesignStudio from './components/design/DesignStudio';
+import Gallery from './components/gallery/Gallery';
 
 // Main App Component
 const App = () => {
-  const [authMode, setAuthMode] = useState('login');
-  const [currentPage, setCurrentPage] = useState('dashboard');
-  const [selectedDesign, setSelectedDesign] = useState(null);
-
   return (
     <AuthProvider>
-      <AppContent 
-        authMode={authMode}
-        setAuthMode={setAuthMode}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        selectedDesign={selectedDesign}
-        setSelectedDesign={setSelectedDesign}
-      />
+      <Router>
+        <AppContent />
+      </Router>
     </AuthProvider>
   );
 };
 
-const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage, selectedDesign, setSelectedDesign }) => {
-  const { user, logout, isLoading } = useAuth();
+const AppContent = () => {
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -41,46 +34,36 @@ const AppContent = ({ authMode, setAuthMode, currentPage, setCurrentPage, select
   }
 
   if (!user) {
-    return (
-      <div>
-        {authMode === 'login' ? (
-          <LoginForm onToggle={setAuthMode} />
-        ) : (
-          <RegisterForm onToggle={setAuthMode} />
-        )}
-      </div>
-    );
+    return <AuthPages />;
   }
-
-  // Handler to view a design in the studio
-  const handleViewDesign = (design) => {
-    setSelectedDesign(design);
-    setCurrentPage('studio');
-  };
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <Navigation
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-        user={user}
-        onLogout={logout}
-      />
-      
+      <Navigation user={user} />
       <main>
-        {currentPage === 'dashboard' && (
-          <Dashboard onNavigate={setCurrentPage} onViewDesign={handleViewDesign} />
-        )}
-        {currentPage === 'studio' && (
-          <DesignStudio selectedDesign={selectedDesign} clearSelectedDesign={() => setSelectedDesign(null)} />
-        )}
-        {currentPage === 'gallery' && (
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-8">Design Gallery</h1>
-            <p className="text-gray-600">Gallery feature coming soon...</p>
-          </div>
-        )}
+        <Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/studio" element={<DesignStudio />} />
+          <Route path="/studio/:designId" element={<DesignStudio />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
       </main>
+    </div>
+  );
+};
+
+const AuthPages = () => {
+  const [authMode, setAuthMode] = React.useState('login');
+
+  return (
+    <div>
+      {authMode === 'login' ? (
+        <LoginForm onToggleMode={setAuthMode} />
+      ) : (
+        <RegisterForm onToggleMode={setAuthMode} />
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Send, Shirt } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Save, Send, Shirt, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 import DesignCanvas from './DesignCanvas';
@@ -25,39 +26,79 @@ const defaultDesign = {
   status: 'draft'
 };
 
-const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
+const DesignStudio = () => {
+  const { designId } = useParams();
+  const navigate = useNavigate();
   const { user, token } = useAuth();
-  const [design, setDesign] = useState(selectedDesign || defaultDesign);
+  const [design, setDesign] = useState(defaultDesign);
   const [selectedElement, setSelectedElement] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [showSendModal, setShowSendModal] = useState(false);
   const [currentSide, setCurrentSide] = useState('front'); // 'front' or 'back'
 
-  // If a selectedDesign is provided, use it as the initial state and clear after loading
+  // Load design if designId is provided
   useEffect(() => {
-    if (selectedDesign) {
-      setDesign(selectedDesign);
-      if (clearSelectedDesign) clearSelectedDesign();
+    if (designId) {
+      loadDesign(designId);
+    } else {
+      setIsLoading(false);
     }
-    // eslint-disable-next-line
-  }, [selectedDesign]);
+  }, [designId]);
+
+  const loadDesign = async (id) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setDesign(data.design);
+      } else {
+        console.error('Failed to load design');
+        navigate('/dashboard');
+      }
+    } catch (error) {
+      console.error('Error loading design:', error);
+      navigate('/dashboard');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const saveDesign = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/designs/${design._id}`, {
-        method: 'PUT',
+      const url = design._id 
+        ? `${API_BASE_URL}/designs/${design._id}`
+        : `${API_BASE_URL}/designs`;
+      
+      const method = design._id ? 'PUT' : 'POST';
+      
+      const response = await fetch(url, {
+        method,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(design)
+        body: JSON.stringify({
+          ...design,
+          userId: user._id
+        })
       });
 
       if (response.ok) {
         const data = await response.json();
         setDesign(data.design);
         alert('Design saved successfully!');
+        
+        // Navigate to the design URL if this was a new design
+        if (!design._id && data.design._id) {
+          navigate(`/studio/${data.design._id}`);
+        }
       } else {
         alert('Failed to save design');
       }
@@ -67,6 +108,10 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleBackToDashboard = () => {
+    navigate('/dashboard');
   };
 
   const updateDesign = (updates) => {
@@ -86,13 +131,29 @@ const DesignStudio = ({ selectedDesign, clearSelectedDesign }) => {
     }));
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="mb-8">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Design Studio</h1>
-            <p className="text-gray-600 mt-2">Create your custom shirt design</p>
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={handleBackToDashboard}
+              className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Design Studio</h1>
+              <p className="text-gray-600 mt-2">Create your custom shirt design</p>
+            </div>
           </div>
           
           <div className="flex space-x-3">

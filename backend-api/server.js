@@ -59,9 +59,8 @@ const reactBuildPath = path.join(__dirname, '../client/build');
 app.use(express.static(reactBuildPath));
 
 // For any other route, serve index.html (React handles routing)
-app.get('*', (req, res) => {
-  console.log('hit react route')
-  res.sendFile(reactBuildPath);
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.join(reactBuildPath, 'index.html'));
 });
 
 

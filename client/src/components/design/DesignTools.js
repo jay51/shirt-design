@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Type, Image, Palette, Plus, Trash2, Upload, Loader } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
@@ -129,6 +129,15 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
   };
 
   const selectedEl = selectedElement !== null ? design.elements[currentSide][selectedElement] : null;
+
+  useEffect(() => {
+    if (selectedEl?.type === 'image') {
+      setActiveTab('image');
+    } else if (selectedEl?.type === 'text') {
+      setActiveTab('text');
+    }
+    // Do not force tab if user clicks a tab manually
+  }, [selectedEl]);
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
@@ -378,6 +387,22 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
                     className="w-full"
                   />
                   <span className="text-sm text-gray-600">{Math.round((selectedEl.style.opacity || 1) * 100)}%</span>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Size
+                  </label>
+                  <input
+                    type="range"
+                    min="50"
+                    max="300"
+                    value={ selectedEl.size.width }
+                    onChange={(e) => updateSelectedElement(
+                      { ...selectedEl, size: { width: parseInt(e.target.value), height: parseInt(e.target.value) } }
+                    )}
+                    className="w-full"
+                  />
                 </div>
 
                 <button

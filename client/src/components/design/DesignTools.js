@@ -149,12 +149,12 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
           <label className="block text-sm font-medium text-gray-700 mb-2">Shirt Color</label>
           <select
             value={design.shirtColor}
-            onChange={(e) => onUpdateDesign({ shirtColor: e.target.value })}
+            onChange={(e) => onUpdateDesign({ shirtColor: e.target.value.toLowerCase() })}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="#FFFFFF">White</option>
-            <option value="#000000">Black</option>
-            <option value="#0000FF">Blue</option>
+            <option value="white">White</option>
+            <option value="black">Black</option>
+            <option value="blue">Blue</option>
           </select>
         </div>
         <div>

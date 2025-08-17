@@ -11,7 +11,7 @@ const defaultDesign = {
   title: 'New Design',
   description: '',
   shirtStyle: 't-shirt',
-  shirtColor: '#FFFFFF',
+  shirtColor: 'white',
   shirtSize: 'M',
   designArea: 'front',
   elements: {

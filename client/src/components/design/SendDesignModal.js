@@ -7,7 +7,14 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
   const { token } = useAuth();
   const [formData, setFormData] = useState({
     quantity: 1,
-    specialInstructions: ''
+    specialInstructions: '',
+    shippingAddress: {
+      street: '',
+      city: '',
+      state: '',
+      zipCode: '',
+      country: 'United States'
+    }
   });
   const [isSending, setIsSending] = useState(false);
 
@@ -45,7 +52,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
         body: JSON.stringify({
           orderDetails: { quantity: formData.quantity },
           specialInstructions: formData.specialInstructions,
-          // By default, the backend will email; can toggle with sendEmail flag
+          shippingAddress: formData.shippingAddress,
           sendEmail: true
         })
       });
@@ -91,6 +98,97 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
+          </div>
+
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Shipping Address
+            </label>
+            <div className="space-y-2">
+              <input
+                type="text"
+                placeholder="Street Address"
+                value={formData.shippingAddress?.street || ''}
+                onChange={e =>
+                  setFormData({
+                    ...formData,
+                    shippingAddress: {
+                      ...formData.shippingAddress,
+                      street: e.target.value
+                    }
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+              <div className="flex space-x-2">
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={formData.shippingAddress?.city || ''}
+                  onChange={e =>
+                    setFormData({
+                      ...formData,
+                      shippingAddress: {
+                        ...formData.shippingAddress,
+                        city: e.target.value
+                      }
+                    })
+                  }
+                  className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="State"
+                  value={formData.shippingAddress?.state || ''}
+                  onChange={e =>
+                    setFormData({
+                      ...formData,
+                      shippingAddress: {
+                        ...formData.shippingAddress,
+                        state: e.target.value
+                      }
+                    })
+                  }
+                  className="w-1/4 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="ZIP"
+                  value={formData.shippingAddress?.zipCode || ''}
+                  onChange={e =>
+                    setFormData({
+                      ...formData,
+                      shippingAddress: {
+                        ...formData.shippingAddress,
+                        zipCode: e.target.value
+                      }
+                    })
+                  }
+                  className="w-1/4 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Country"
+                value={formData.shippingAddress?.country || ''}
+                onChange={e =>
+                  setFormData({
+                    ...formData,
+                    shippingAddress: {
+                      ...formData.shippingAddress,
+                      country: e.target.value
+                    }
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+            </div>
           </div>
 
           <div>

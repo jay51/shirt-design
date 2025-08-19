@@ -51,7 +51,7 @@ const sendEmail = async ({ to, subject, html, text, attachments = [] }) => {
 };
 
 // Send design to business email
-const sendDesignEmail = async ({ design, customerInfo, orderDetails, specialInstructions }) => {
+const sendDesignEmail = async (design) => {
   try {
     const businessEmail = process.env.BUSINESS_EMAIL;
     
@@ -82,16 +82,16 @@ const sendDesignEmail = async ({ design, customerInfo, orderDetails, specialInst
 
         <div style="background-color: #f0f8ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
           <h2 style="color: #2196F3; margin-top: 0;">Customer Information</h2>
-          <p><strong>Name:</strong> ${customerInfo.firstName} ${customerInfo.lastName}</p>
-          <p><strong>Email:</strong> ${customerInfo.email}</p>
-          ${customerInfo.phone ? `<p><strong>Phone:</strong> ${customerInfo.phone}</p>` : ''}
+          <p><strong>Name:</strong> ${design.user.firstName} ${design.user.lastName}</p>
+          <p><strong>Email:</strong> ${design.user.email}</p>
+          ${design.user.phone ? `<p><strong>Phone:</strong> ${design.user.phone}</p>` : ''}
           
-          ${customerInfo.shippingAddress ? `
+          ${design.orderInfo.shippingAddress ? `
             <h3>Shipping Address:</h3>
             <p>
-              ${customerInfo.shippingAddress.street}<br>
-              ${customerInfo.shippingAddress.city}, ${customerInfo.shippingAddress.state} ${customerInfo.shippingAddress.zipCode}<br>
-              ${customerInfo.shippingAddress.country || 'USA'}
+              ${design.orderInfo.shippingAddress.street}<br>
+              ${design.orderInfo.shippingAddress.city}, ${design.orderInfo.shippingAddress.state} ${design.orderInfo.shippingAddress.zipCode}<br>
+              ${design.orderInfo.shippingAddress.country || 'USA'}
             </p>
           ` : ''}
         </div>
@@ -104,7 +104,7 @@ const sendDesignEmail = async ({ design, customerInfo, orderDetails, specialInst
           <p><strong>Shirt Color:</strong> ${design.shirtColor}</p>
           <p><strong>Size:</strong> ${design.shirtSize}</p>
           <p><strong>Design Area:</strong> ${design.designArea}</p>
-          <p><strong>Quantity:</strong> ${orderDetails.quantity || 1}</p>
+          <p><strong>Quantity:</strong> ${design.orderInfo.quantity || 1}</p>
           
           <h3>Design Elements:</h3>
           <ul>
@@ -121,16 +121,16 @@ const sendDesignEmail = async ({ design, customerInfo, orderDetails, specialInst
           <h2 style="color: #4CAF50; margin-top: 0;">Pricing</h2>
           <p><strong>Base Price:</strong> $${design.pricing.basePrice.toFixed(2)}</p>
           <p><strong>Design Complexity:</strong> ${design.pricing.designComplexity} (+$${(design.pricing.designComplexity * 0.5).toFixed(2)})</p>
-          <p><strong>Quantity:</strong> ${orderDetails.quantity || 1}</p>
+          <p><strong>Quantity:</strong> ${design.orderInfo.quantity || 1}</p>
           <p style="font-size: 18px; font-weight: bold; color: #4CAF50;">
-            <strong>Total Price:</strong> $${(totalPrice * (orderDetails.quantity || 1)).toFixed(2)}
+            <strong>Total Price:</strong> $${(totalPrice * (design.orderInfo.quantity || 1)).toFixed(2)}
           </p>
         </div>
 
-        ${specialInstructions ? `
+        ${design.orderInfo.specialInstructions ? `
           <div style="background-color: #fff8e1; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h2 style="color: #FFC107; margin-top: 0;">Special Instructions</h2>
-            <p style="font-style: italic;">${specialInstructions}</p>
+            <p style="font-style: italic;">${design.orderInfo.specialInstructions}</p>
           </div>
         ` : ''}
 
@@ -169,15 +169,15 @@ ${JSON.stringify(design.elements, null, 2)}
     const customerConfirmation = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #4CAF50;">Order Confirmation</h1>
-        <p>Hi ${customerInfo.firstName},</p>
+        <p>Hi ${design.user.firstName},</p>
         <p>Thank you for your custom shirt design order! We've received your design and will begin processing it shortly.</p>
         
         <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
           <h3>Order Summary</h3>
           <p><strong>Order ID:</strong> ${design._id}</p>
           <p><strong>Design:</strong> ${design.title}</p>
-          <p><strong>Quantity:</strong> ${orderDetails.quantity || 1}</p>
-          <p><strong>Total:</strong> $${(totalPrice * (orderDetails.quantity || 1)).toFixed(2)}</p>
+          <p><strong>Quantity:</strong> ${design.orderInfo.quantity || 1}</p>
+          <p><strong>Total:</strong> $${(totalPrice * (design.orderInfo.quantity || 1)).toFixed(2)}</p>
         </div>
         
         <p>We'll send you updates as your order progresses. If you have any questions, please don't hesitate to contact us.</p>
@@ -186,7 +186,7 @@ ${JSON.stringify(design.elements, null, 2)}
     `;
 
     await sendEmail({
-      to: customerInfo.email,
+      to: design.user.email,
       subject: `Order Confirmation - ${design.title}`,
       html: customerConfirmation
     });

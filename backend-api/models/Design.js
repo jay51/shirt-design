@@ -109,7 +109,7 @@ const designSchema = new mongoose.Schema({
       city: String,
       state: String,
       zipCode: String,
-      country: String
+      country: { type: String, default: 'United States' }
     },
     orderDate: Date,
     estimatedDelivery: Date

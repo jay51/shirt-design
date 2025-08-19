@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema({
     trim: true,
     maxlength: 50
   },
+  phone: {
+    type: String,
+    trim: true,
+    default: null
+  },
   isEmailVerified: {
     type: Boolean,
     default: false

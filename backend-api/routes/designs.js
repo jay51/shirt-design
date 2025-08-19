@@ -291,7 +291,7 @@ router.post('/upload-image', authMiddleware, upload.single('image'), (req, res) 
 // Make order for a design (creates order info and optionally sends email)
 router.post('/:id/make-order', authMiddleware, async (req, res) => {
   try {
-    const { customerInfo, orderDetails, specialInstructions, sendEmail = true } = req.body;
+    const { orderDetails, shippingAddress, specialInstructions, sendEmail = true } = req.body;
 
     const design = await Design.findById(req.params.id).populate('user', 'firstName lastName email');
     if (!design) {
@@ -306,27 +306,26 @@ router.post('/:id/make-order', authMiddleware, async (req, res) => {
     // Update design with order info and status
     design.orderInfo = {
       quantity: orderDetails?.quantity || 1,
-      customerEmail: customerInfo?.email || design.user.email,
-      customerName: `${customerInfo?.firstName || design.user.firstName} ${customerInfo?.lastName || design.user.lastName}`,
-      shippingAddress: customerInfo?.shippingAddress || {},
+      customerEmail: design.user.email,
+      customerName: `${design.user.firstName} ${design.user.lastName}`,
+      shippingAddress: shippingAddress,
       orderDate: new Date(),
       specialInstructions: specialInstructions || ''
     };
     design.status = 'ordered';
+    if (design.elements.front.length > 0 && design.elements.back.length > 0) {
+      design.designArea = 'both';
+    } else if (design.elements.front.length > 0) {
+      design.designArea = 'front';
+    } else if (design.elements.back.length > 0) {
+      design.designArea = 'back';
+    }
+
     await design.save();
 
     // Optionally send email notification
     if (sendEmail) {
-      await sendDesignEmail({
-        design,
-        customerInfo: customerInfo || {
-          firstName: design.user.firstName,
-          lastName: design.user.lastName,
-          email: design.user.email
-        },
-        orderDetails: orderDetails || { quantity: 1 },
-        specialInstructions
-      });
+      await sendDesignEmail(design);
     }
 
     return res.json({
@@ -340,50 +339,5 @@ router.post('/:id/make-order', authMiddleware, async (req, res) => {
   }
 });
 
-// Duplicate design
-router.post('/:id/duplicate', authMiddleware, async (req, res) => {
-  try {
-    const originalDesign = await Design.findById(req.params.id);
-    
-    if (!originalDesign) {
-      return res.status(404).json({ error: 'Design not found' });
-    }
-
-    // Check if user owns the design or if it's public
-    if (originalDesign.user.toString() !== req.user.userId && !originalDesign.isPublic) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-
-    // Create duplicate
-    const duplicateData = originalDesign.toObject();
-    delete duplicateData._id;
-    delete duplicateData.createdAt;
-    delete duplicateData.updatedAt;
-    
-    duplicateData.user = req.user.userId;
-    duplicateData.title = `${duplicateData.title} (Copy)`;
-    duplicateData.status = 'draft';
-    duplicateData.isPublic = false;
-    duplicateData.orderInfo = {};
-
-    const duplicateDesign = new Design(duplicateData);
-    await duplicateDesign.save();
-
-    // Add to user's designs
-    await User.findByIdAndUpdate(req.user.userId, {
-      $push: { designs: duplicateDesign._id }
-    });
-
-    await duplicateDesign.populate('user', 'firstName lastName email');
-
-    res.status(201).json({
-      message: 'Design duplicated successfully',
-      design: duplicateDesign
-    });
-  } catch (error) {
-    console.error('Duplicate design error:', error);
-    res.status(500).json({ error: 'Failed to duplicate design' });
-  }
-});
 
 module.exports = router;

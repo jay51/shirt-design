@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shirt, Paintbrush, Mail, Eye, Plus, Trash } from 'lucide-react';
+import { Shirt, Paintbrush, Mail, Eye, Plus, Trash, Lock, LockOpen } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
@@ -13,6 +13,36 @@ const Dashboard = () => {
   useEffect(() => {
     fetchDesigns();
   }, []);
+
+  const handleTogglePublic = async (design_id) => {
+    const targetDesign = designs.filter(design => design._id === design_id)
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/designs/${design_id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ isPublic: !targetDesign.isPublic })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setDesigns(data.designs);
+        setDesigns(designs.map(design => {
+          if (design._id === design_id) {
+            return { ...design, isPublic: !design.isPublic };
+          }
+          return design
+        }));
+      }
+    } catch (error) {
+      console.error('Error fetching designs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const fetchDesigns = async () => {
     try {
@@ -191,6 +221,19 @@ const Dashboard = () => {
                     <Trash className="h-4 w-4 inline mr-1" />
                     Delete
                   </button>
+
+                  <button
+                    className={`flex-1 px-3 py-2 text-sm rounded-lg transition-colors ${
+                    design.isPublic
+                    ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    : 'bg-green-50 text-green-700 hover:bg-green-100'
+                    }`} onClick={() => handleTogglePublic(design._id)} >
+                    {
+                      design.isPublic ? ( <> <Lock className="h-4 w-4 inline mr-1" /> Make Private </> )
+                      : ( <> <LockOpen className="h-4 w-4 inline mr-1" /> Make Public </> )
+                    }
+                  </button>
+
                 </div>
               </div>
             </div>

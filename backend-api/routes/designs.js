@@ -90,7 +90,7 @@ router.get('/public', async (req, res) => {
   try {
     const { page = 1, limit = 12, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
     
-    const query = { isPublic: true, status: 'completed' };
+    const query = { isPublic: true };
 
     const designs = await Design.find(query)
       .populate('user', 'firstName lastName')
@@ -157,6 +157,7 @@ router.post('/', authMiddleware, async (req, res) => {
       return res.status(400).json({ error: 'Title is required' });
     }
 
+    // TODO: change defaults
     const design = new Design({
       title,
       description,
@@ -336,6 +337,52 @@ router.post('/:id/make-order', authMiddleware, async (req, res) => {
   } catch (error) {
     console.error('Make order error:', error);
     return res.status(500).json({ error: 'Failed to create order' });
+  }
+});
+
+// Duplicate design
+router.post('/:id/duplicate', authMiddleware, async (req, res) => {
+  try {
+    const originalDesign = await Design.findById(req.params.id);
+    
+    if (!originalDesign) {
+      return res.status(404).json({ error: 'Design not found' });
+    }
+
+    // Check if user owns the design or if it's public
+    if (originalDesign.user.toString() !== req.user.userId && !originalDesign.isPublic) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Create duplicate
+    const duplicateData = originalDesign.toObject();
+    delete duplicateData._id;
+    delete duplicateData.createdAt;
+    delete duplicateData.updatedAt;
+    
+    duplicateData.user = req.user.userId;
+    duplicateData.title = `${duplicateData.title} (Copy)`;
+    duplicateData.status = 'draft';
+    duplicateData.isPublic = false;
+    duplicateData.orderInfo = {};
+
+    const duplicateDesign = new Design(duplicateData);
+    await duplicateDesign.save();
+
+    // Add to user's designs
+    await User.findByIdAndUpdate(req.user.userId, {
+      $push: { designs: duplicateDesign._id }
+    });
+
+    await duplicateDesign.populate('user', 'firstName lastName email');
+
+    res.status(201).json({
+      message: 'Design duplicated successfully',
+      design: duplicateDesign
+    });
+  } catch (error) {
+    console.error('Duplicate design error:', error);
+    res.status(500).json({ error: 'Failed to duplicate design' });
   }
 });
 

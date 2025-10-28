@@ -164,10 +164,9 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
             onChange={(e) => onUpdateDesign({ shirtStyle: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="t-shirt">T-Shirt</option>
+            <option value="shirt">T-Shirt</option>
             <option value="hoodie">Hoodie</option>
-            <option value="tank-top">Tank Top</option>
-            <option value="long-sleeve">Long Sleeve</option>
+            <option value="tank">Tank Top</option>
           </select>
         </div>
         <div>

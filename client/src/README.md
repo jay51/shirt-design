@@ -98,3 +98,13 @@ import DesignCanvas from './components/design/DesignCanvas';
 4. **Scalability**: New features can be added as separate components
 5. **Testing**: Individual components can be tested in isolation
 6. **Code Organization**: Clear separation of concerns and logical grouping 
+
+
+
+
+# TODO
+- Add shiping address to UI and save in api ✅
+- Allow for designs to be public 
+- Add Icons for the user to pick from
+- Allow the user to pick from hoodies, longsleeve, short sleeve, and tank tops
+- Add admin page and admin user

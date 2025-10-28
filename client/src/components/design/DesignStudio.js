@@ -10,7 +10,7 @@ import SendDesignModal from './SendDesignModal';
 const defaultDesign = {
   title: 'New Design',
   description: '',
-  shirtStyle: 't-shirt',
+  shirtStyle: 'shirt',
   shirtColor: 'white',
   shirtSize: 'M',
   designArea: 'front',

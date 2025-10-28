@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // API Configuration
-export const API_BASE_URL = 'http://192.168.1.12:3000/api';
+export const API_BASE_URL = 'http://70.121.245.71:4322/api';
 
 // Auth Context
 const AuthContext = createContext();

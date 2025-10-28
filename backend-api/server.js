@@ -79,7 +79,7 @@ app.get(/^\/(?!api).*/, (req, res) => {
 //   res.status(404).json({ error: 'Route not found' });
 // });
 
-app.listen(PORT, () => {
+app.listen(PORT,() => {
   console.log(`Server running on port ${PORT}`);
 });
 

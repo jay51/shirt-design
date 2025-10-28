@@ -62,7 +62,7 @@ const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, 
         <div
           className="absolute inset-0 opacity-100 pointer-events-none"
           style={{
-            backgroundImage: currentSide === 'front' ? `url('/images/${design.shirtColor}-front.png')` : `url('/images/${design.shirtColor}-back.png')`,
+            backgroundImage: currentSide === 'front' ? `url('/images/${design.shirtStyle}-${design.shirtColor}-front.png')` : `url('/images/${design.shirtStyle}-${design.shirtColor}-back.png')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             width: '100%',

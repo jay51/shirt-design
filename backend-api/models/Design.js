@@ -56,7 +56,7 @@ const designSchema = new mongoose.Schema({
   },
   shirtStyle: {
     type: String,
-    enum: ['t-shirt', 'hoodie', 'tank-top', 'long-sleeve'],
+    enum: ['shirt', 'hoodie', 'tank', 'long-sleeve'],
     default: 't-shirt'
   },
   shirtColor: {

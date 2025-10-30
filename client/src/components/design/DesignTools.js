@@ -16,15 +16,31 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
     if (!textInput.trim()) return;
 
     const currentElements = [...design.elements[currentSide]];
+    
+    // Calculate initial size based on text content and fontSize
+    const tempDiv = document.createElement('div');
+    tempDiv.style.fontSize = `${fontSize}px`;
+    tempDiv.style.fontFamily = 'Arial';
+    tempDiv.style.position = 'absolute';
+    tempDiv.style.visibility = 'hidden';
+    tempDiv.style.whiteSpace = 'nowrap';
+    tempDiv.textContent = textInput;
+    document.body.appendChild(tempDiv);
+    
+    const width = Math.max(tempDiv.offsetWidth + 20, 50);
+    const height = Math.max(tempDiv.offsetHeight + 10, 30);
+    
+    document.body.removeChild(tempDiv);
+    
     const newElement = {
       type: 'text',
       content: textInput,
       position: { x: 100, y: 100 },
-      size: { width: 200, height: 50 },
+      size: { width, height },
       rotation: 0,
       style: {
         color: textColor,
-        fontSize: fontSize,
+        fontSize: Math.min(Math.max(fontSize, 8), 40), // Constrain fontSize between 8 and 40
         fontFamily: 'Arial',
         fontWeight: 'normal',
         textAlign: 'left',
@@ -245,7 +261,27 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
                 <input
                   type="text"
                   value={selectedEl.content}
-                  onChange={(e) => updateSelectedElement({ content: e.target.value })}
+                  onChange={(e) => {
+                    // Calculate new size based on updated text
+                    const tempDiv = document.createElement('div');
+                    tempDiv.style.fontSize = `${selectedEl.style.fontSize}px`;
+                    tempDiv.style.fontFamily = selectedEl.style.fontFamily || 'Arial';
+                    tempDiv.style.position = 'absolute';
+                    tempDiv.style.visibility = 'hidden';
+                    tempDiv.style.whiteSpace = 'nowrap';
+                    tempDiv.textContent = e.target.value;
+                    document.body.appendChild(tempDiv);
+                    
+                    const width = Math.max(tempDiv.offsetWidth + 20, 50);
+                    const height = Math.max(tempDiv.offsetHeight + 10, 30);
+                    
+                    document.body.removeChild(tempDiv);
+
+                    updateSelectedElement({ 
+                      content: e.target.value,
+                      size: { width, height }
+                    });
+                  }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
                 
@@ -254,16 +290,39 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Font Size
                     </label>
-                    <input
-                      type="range"
-                      min="8"
-                      max="72"
-                      value={selectedEl.style.fontSize}
-                      onChange={(e) => updateSelectedElement({
-                        style: { ...selectedEl.style, fontSize: parseInt(e.target.value) }
-                      })}
-                      className="w-full"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="range"
+                        min="8"
+                        max="40"
+                        value={selectedEl.style.fontSize}
+                        onChange={(e) => {
+                          const newFontSize = Math.min(parseInt(e.target.value), 40);
+                          
+                          // Create a temporary element to measure text size
+                          const tempDiv = document.createElement('div');
+                          tempDiv.style.fontSize = `${newFontSize}px`;
+                          tempDiv.style.fontFamily = selectedEl.style.fontFamily || 'Arial';
+                          tempDiv.style.position = 'absolute';
+                          tempDiv.style.visibility = 'hidden';
+                          tempDiv.style.whiteSpace = 'nowrap';
+                          tempDiv.textContent = selectedEl.content;
+                          document.body.appendChild(tempDiv);
+                          
+                          const width = Math.max(tempDiv.offsetWidth + 20, 50);
+                          const height = Math.max(tempDiv.offsetHeight + 10, 30);
+                          
+                          document.body.removeChild(tempDiv);
+
+                          updateSelectedElement({
+                            style: { ...selectedEl.style, fontSize: newFontSize },
+                            size: { width, height }
+                          });
+                        }}
+                        className="w-full"
+                      />
+                      <span className="text-sm text-gray-600">{selectedEl.style.fontSize}px</span>
+                    </div>
                   </div>
                   
                   <div>

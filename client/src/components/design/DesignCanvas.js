@@ -94,7 +94,11 @@ const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, 
                   fontWeight: element.style.fontWeight || 'normal',
                   textAlign: element.style.textAlign || 'left',
                   opacity: element.style.opacity || 1,
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  width: 'auto',
+                  height: 'auto',
+                  maxWidth: `${design.canvas.width * 0.8}px`, // Limit text width to 80% of canvas
+                  overflow: 'visible',
                 }}
               >
                 {element.content}

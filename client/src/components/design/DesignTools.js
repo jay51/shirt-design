@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Type, Image, Palette, Plus, Trash2, Upload, Loader } from 'lucide-react';
+import { 
+  Type, Image, Palette, Plus, Trash2, Upload, Loader,
+  Heart, Star, Circle, Square, Smile, Award, Crown, Gift,
+  Sun, Moon, Cloud, Zap, Music, Camera, Coffee, Flag
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
@@ -11,6 +15,44 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
   const [textColor, setTextColor] = useState('#000000');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const icons = [
+    { name: 'Heart', component: Heart },
+    { name: 'Star', component: Star },
+    { name: 'Circle', component: Circle },
+    { name: 'Square', component: Square },
+    { name: 'Smile', component: Smile },
+    { name: 'Award', component: Award },
+    { name: 'Crown', component: Crown },
+    { name: 'Gift', component: Gift },
+    { name: 'Sun', component: Sun },
+    { name: 'Moon', component: Moon },
+    { name: 'Cloud', component: Cloud },
+    { name: 'Zap', component: Zap },
+    { name: 'Music', component: Music },
+    { name: 'Camera', component: Camera },
+    { name: 'Coffee', component: Coffee },
+    { name: 'Flag', component: Flag }
+  ];
+
+  const addIconElement = (IconComponent, iconName) => {
+    const currentElements = [...design.elements[currentSide]];
+    const newElement = {
+      type: 'shape',
+      content: iconName,
+      position: { x: 100, y: 100 },
+      size: { width: 50, height: 50 },
+      rotation: 0,
+      style: {
+        color: textColor,
+        opacity: 1
+      },
+      zIndex: currentElements.length + 1
+    };
+
+    onUpdateElements([...currentElements, newElement]);
+    onSelectElement(currentElements.length);
+  };
 
   const addTextElement = () => {
     if (!textInput.trim()) return;
@@ -226,8 +268,34 @@ const DesignTools = ({ design, currentSide, onUpdateDesign, onUpdateElements, se
           <Image className="h-4 w-4" />
           <span>Image</span>
         </button>
-        {/* Shirt tab removed; controls are now at the top */}
+        <button
+          onClick={() => setActiveTab('icons')}
+          className={`px-4 py-2 rounded-lg flex items-center space-x-2 ${
+            activeTab === 'icons'
+              ? 'bg-blue-500 text-white'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          }`}
+        >
+          <Star className="h-4 w-4" />
+          <span>Icons</span>
+        </button>
       </div>
+
+      {/* Icons Grid */}
+      {activeTab === 'icons' && (
+        <div className="grid grid-cols-4 gap-4 p-4">
+          {icons.map((icon) => (
+            <button
+              key={icon.name}
+              onClick={() => addIconElement(icon.component, icon.name)}
+              className="p-4 border rounded-lg hover:bg-gray-50 flex flex-col items-center space-y-2"
+            >
+              <icon.component className="h-8 w-8" />
+              <span className="text-xs">{icon.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Text Tools */}
       {activeTab === 'text' && (

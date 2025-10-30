@@ -1,4 +1,27 @@
 import React, { useState, useRef } from 'react';
+import { 
+  Heart, Star, Circle, Square, Smile, Award, Crown, Gift,
+  Sun, Moon, Cloud, Zap, Music, Camera, Coffee, Flag
+} from 'lucide-react';
+
+const icons = [
+  { name: 'Heart', component: Heart },
+  { name: 'Star', component: Star },
+  { name: 'Circle', component: Circle },
+  { name: 'Square', component: Square },
+  { name: 'Smile', component: Smile },
+  { name: 'Award', component: Award },
+  { name: 'Crown', component: Crown },
+  { name: 'Gift', component: Gift },
+  { name: 'Sun', component: Sun },
+  { name: 'Moon', component: Moon },
+  { name: 'Cloud', component: Cloud },
+  { name: 'Zap', component: Zap },
+  { name: 'Music', component: Music },
+  { name: 'Camera', component: Camera },
+  { name: 'Coffee', component: Coffee },
+  { name: 'Flag', component: Flag }
+];
 
 const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, onSelectElement }) => {
   const canvasRef = useRef(null);
@@ -115,6 +138,14 @@ const DesignCanvas = ({ design, currentSide, onUpdateElements, selectedElement, 
                   opacity: element.style.opacity || 1
                 }}
               />
+            )}
+            {element.type === 'shape' && (
+              <div style={{ color: element.style.color || '#000000', opacity: element.style.opacity || 1 }}>
+                {React.createElement(icons.find(i => i.name === element.content)?.component || Star, {
+                  size: '100%',
+                  strokeWidth: 1.5
+                })}
+              </div>
             )}
           </div>
         ))}

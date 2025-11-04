@@ -4,7 +4,7 @@
   "description": "Backend API for custom shirt design website",
   "main": "server.js",
   "scripts": {
-    "dev": "cd ../client && npm run build && cd ../backend-api && nodemon server.js",
+    "dev": "nodemon server.js",
     "start": "nodemon server.js",
     "test": "jest",
     "lint": "eslint .",

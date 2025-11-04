@@ -11,6 +11,7 @@ const fs = require('fs');
 const authRoutes = require('./routes/auth');
 const designRoutes = require('./routes/designs');
 const emailRoutes = require('./routes/email');
+const adminRoutes = require('./routes/admin');
 
 dotenv.config();
 
@@ -46,7 +47,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/shirt-des
 app.use('/api/auth', authRoutes);
 app.use('/api/designs', designRoutes);
 app.use('/api/email', emailRoutes);
-
+app.use('/api/admin', adminRoutes);
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'Server is running', timestamp: new Date().toISOString() });

@@ -7,6 +7,16 @@ import Navigation from './components/layout/Navigation';
 import Dashboard from './components/dashboard/Dashboard';
 import DesignStudio from './components/design/DesignStudio';
 import Gallery from './components/gallery/Gallery';
+import AdminDashboard from './components/admin/AdminDashboard';
+
+// Admin Route Guard
+const AdminRoute = ({ children }) => {
+  const { user } = useAuth();
+  if (!user || user.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
 
 // Main App Component
 const App = () => {
@@ -47,6 +57,14 @@ const AppContent = () => {
           <Route path="/studio" element={<DesignStudio />} />
           <Route path="/studio/:designId" element={<DesignStudio />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route 
+            path="/admin" 
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            } 
+          />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

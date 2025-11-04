@@ -92,7 +92,7 @@ const designSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['draft', 'completed', 'ordered', 'processing'],
+    enum: ['draft', 'completed', 'ordered', 'cancelled'],
     default: 'draft'
   },
   pricing: {

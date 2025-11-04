@@ -125,8 +125,8 @@ router.get('/:id', authMiddleware, async (req, res) => {
       return res.status(404).json({ error: 'Design not found' });
     }
 
-    // Check if user owns the design or if it's public
-    if (design.user._id.toString() !== req.user.userId && !design.isPublic) {
+    // Check if user owns the design, is an admin, or if the design is public
+    if (design.user._id.toString() !== req.user.userId && !design.isPublic && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'Access denied' });
     }
 

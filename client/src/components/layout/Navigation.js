@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Shirt, Home, Paintbrush, Eye, User, LogOut, Menu, X } from 'lucide-react';
+import { Shirt, Home, Package, Eye, User, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const Navigation = ({ user }) => {
@@ -11,7 +11,10 @@ const Navigation = ({ user }) => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
-    { id: 'gallery', label: 'Gallery', icon: Eye, path: '/gallery' }
+    { id: 'gallery', label: 'Gallery', icon: Eye, path: '/gallery' },
+    ...(user.role === 'admin' ? [
+      { id: 'admin', label: 'Admin', icon: Package, path: '/admin' }
+    ] : [])
   ];
 
   const handleNavigation = (path) => {

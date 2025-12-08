@@ -57,14 +57,7 @@ const AppContent = () => {
           <Route path="/studio" element={<DesignStudio />} />
           <Route path="/studio/:designId" element={<DesignStudio />} />
           <Route path="/gallery" element={<Gallery />} />
-          <Route 
-            path="/admin" 
-            element={
-              <AdminRoute>
-                <AdminDashboard />
-              </AdminRoute>
-            } 
-          />
+          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>}/>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-// API Configuration
-export const API_BASE_URL = 'http://70.121.245.71:4322/api';
+// API Configuration (read from environment when available)
+export const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000/api';
 
 // Auth Context
 const AuthContext = createContext();
@@ -70,7 +70,6 @@ export const AuthProvider = ({ children }) => {
         return { success: false, error: data.error };
       }
     } catch (error) {
-      console.log("line 74 ------------>", error)
       return { success: false, error: 'Network error' };
     }
   };
@@ -96,7 +95,6 @@ export const AuthProvider = ({ children }) => {
         return { success: false, error: data.error };
       }
     } catch (error) {
-      console.log("line 100 ------------>", error)
       return { success: false, error: 'Network error' };
     }
   };

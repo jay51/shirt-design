@@ -2,6 +2,12 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+Environment variables
+---------------------
+
+The app reads the backend base URL from `REACT_APP_API_BASE_URL`. Create a `client/.env` file (it's gitignored) and set this variable. An example is provided in `client/.env.example`.
+
+
 ## Available Scripts
 
 In the project directory, you can run:

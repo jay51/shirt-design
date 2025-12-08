@@ -25,6 +25,8 @@ podman run --name mongo-express --network mongo-net -p 8081:8081 \
   -e ME_CONFIG_MONGODB_ADMINUSERNAME=admin \
   -e ME_CONFIG_MONGODB_ADMINPASSWORD=secret \
   -e ME_CONFIG_MONGODB_SERVER=mongo \
+  -e ME_CONFIG_BASICAUTH_USERNAME=admin \
+  -e ME_CONFIG_BASICAUTH_PASSWORD=secret \
   mongo-express
 
 echo "MongoDB and Mongo Express are running."

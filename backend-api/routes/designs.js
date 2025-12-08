@@ -292,7 +292,7 @@ router.post('/upload-image', authMiddleware, upload.single('image'), (req, res) 
 // Make order for a design (creates order info and optionally sends email)
 router.post('/:id/make-order', authMiddleware, async (req, res) => {
   try {
-    const { orderDetails, shippingAddress, specialInstructions, sendEmail = true } = req.body;
+    const { orderDetails, shippingAddress, specialInstructions, sendEmail = true, phone } = req.body;
 
     const design = await Design.findById(req.params.id).populate('user', 'firstName lastName email');
     if (!design) {
@@ -309,6 +309,7 @@ router.post('/:id/make-order', authMiddleware, async (req, res) => {
       quantity: orderDetails?.quantity || 1,
       customerEmail: design.user.email,
       customerName: `${design.user.firstName} ${design.user.lastName}`,
+      customerPhone: phone || design.user.phone || null,
       shippingAddress: shippingAddress,
       orderDate: new Date(),
       specialInstructions: specialInstructions || ''
@@ -323,6 +324,15 @@ router.post('/:id/make-order', authMiddleware, async (req, res) => {
     }
 
     await design.save();
+
+    // If a phone was provided, update the user's phone on their profile
+    if (phone) {
+      try {
+        await User.findByIdAndUpdate(req.user.userId, { phone }, { new: true });
+      } catch (err) {
+        console.warn('Failed to update user phone:', err.message || err);
+      }
+    }
 
     // Optionally send email notification
     if (sendEmail) {

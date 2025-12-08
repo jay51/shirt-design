@@ -4,9 +4,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 
 const SendDesignModal = ({ design, onClose, onSend }) => {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [formData, setFormData] = useState({
     quantity: 1,
+    phone: user?.phone || '',
     specialInstructions: '',
     shippingAddress: {
       street: '',
@@ -16,10 +17,48 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
       country: 'United States'
     }
   });
+  const [errors, setErrors] = useState({});
   const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const validate = () => {
+      const newErrors = {};
+
+        // Phone validation: only digits allowed, no country code, no + or parentheses
+        const phoneVal = (formData.phone || '').trim();
+        if (!phoneVal) {
+          newErrors.phone = 'Phone number is required';
+        } else {
+          // Disallow plus sign or parentheses anywhere
+          if (/[+()]/.test(phoneVal)) {
+            newErrors.phone = 'Do not include + or parentheses. Enter local number only (no country code)';
+          } else {
+            // Remove spaces, dashes, dots to allow simple formatting like 555-5555 or 555 5555
+            const cleaned = phoneVal.replace(/[\s\-\.]/g, '');
+            if (!/^[0-9]+$/.test(cleaned)) {
+              newErrors.phone = 'Phone number must contain only digits (no + or parentheses)';
+            } else if (cleaned.length !== 10) {
+              newErrors.phone = 'Phone number invalid';
+            }
+          }
+        }
+
+      // Shipping address validation
+      const addr = formData.shippingAddress || {};
+      if (!addr.street || !addr.street.trim()) newErrors.street = 'Street address is required';
+      if (!addr.city || !addr.city.trim()) newErrors.city = 'City is required';
+      if (!addr.state || !addr.state.trim()) newErrors.state = 'State is required';
+      if (!addr.zipCode || !addr.zipCode.trim()) newErrors.zipCode = 'ZIP code is required';
+      if (!addr.country || !addr.country.trim()) newErrors.country = 'Country is required';
+
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+    };
+
+    if (!validate()) return;
+
     setIsSending(true);
 
     try {
@@ -53,6 +92,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
           orderDetails: { quantity: formData.quantity },
           specialInstructions: formData.specialInstructions,
           shippingAddress: formData.shippingAddress,
+          phone: formData.phone,
           sendEmail: true
         })
       });
@@ -120,8 +160,9 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
                   })
                 }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
+                  required
               />
+              {errors.street && <p className="text-xs text-red-600 mt-1">{errors.street}</p>}
               <div className="flex space-x-2">
                 <input
                   type="text"
@@ -139,6 +180,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
                   className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
+                {errors.city && <p className="text-xs text-red-600 mt-1">{errors.city}</p>}
                 <input
                   type="text"
                   placeholder="State"
@@ -155,6 +197,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
                   className="w-1/4 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
+                {errors.state && <p className="text-xs text-red-600 mt-1">{errors.state}</p>}
                 <input
                   type="text"
                   placeholder="ZIP"
@@ -171,6 +214,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
                   className="w-1/4 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
+                {errors.zipCode && <p className="text-xs text-red-600 mt-1">{errors.zipCode}</p>}
               </div>
               <input
                 type="text"
@@ -188,7 +232,22 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
+              {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country}</p>}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone Number (Required)
+            </label>
+            <input
+              type="tel"
+              placeholder="e.g. 5555555555"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
           </div>
 
           <div>

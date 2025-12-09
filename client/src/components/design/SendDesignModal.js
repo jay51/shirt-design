@@ -19,6 +19,12 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
   });
   const [errors, setErrors] = useState({});
   const [isSending, setIsSending] = useState(false);
+  const [notification, setNotification] = useState({ visible: false, message: '', type: '' });
+
+  const showNotification = (message, type = 'success', duration = 3000) => {
+    setNotification({ visible: true, message, type });
+    setTimeout(() => setNotification({ visible: false, message: '', type: '' }), duration);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -98,14 +104,16 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
       });
 
       if (orderResponse.ok) {
-        onSend();
+        showNotification('Order placed successfully', 'success');
+        // give the user a moment to see the message then onSend closes the modal
+        setTimeout(() => onSend(), 800);
       } else {
         const err = await orderResponse.json();
-        alert(err.error || 'Failed to make order');
+        showNotification(err.error || 'Failed to make order', 'error', 5000);
       }
     } catch (error) {
       console.error('Send error:', error);
-      alert(error.message || 'Error sending design');
+      showNotification(error.message || 'Error sending design', 'error', 5000);
     } finally {
       setIsSending(false);
     }
@@ -115,7 +123,7 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900">Send Design to Print</h2>
+          <h2 className="text-xl font-bold text-gray-900">Get a quote to print</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600"
@@ -123,6 +131,15 @@ const SendDesignModal = ({ design, onClose, onSend }) => {
             <X className="h-6 w-6" />
           </button>
         </div>
+
+        {/* Inline notification banner inside modal */}
+        {notification.visible && (
+          <div className={`mb-4 rounded-md p-3 ${notification.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className="text-sm font-medium" style={{ color: notification.type === 'success' ? '#065f46' : '#7f1d1d' }}>
+              {notification.message}
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

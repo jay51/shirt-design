@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Save, Send, Shirt, ArrowLeft } from 'lucide-react';
+import { Save, Send, Shirt } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_BASE_URL } from '../../contexts/AuthContext';
 import DesignCanvas from './DesignCanvas';
@@ -36,6 +36,12 @@ const DesignStudio = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showSendModal, setShowSendModal] = useState(false);
   const [currentSide, setCurrentSide] = useState('front'); // 'front' or 'back'
+  const [notification, setNotification] = useState({ visible: false, message: '', type: '' });
+
+  const showNotification = (message, type = 'success', duration = 3000) => {
+    setNotification({ visible: true, message, type });
+    setTimeout(() => setNotification({ visible: false, message: '', type: '' }), duration);
+  };
 
   // Load design if designId is provided
   useEffect(() => {
@@ -93,18 +99,18 @@ const DesignStudio = () => {
       if (response.ok) {
         const data = await response.json();
         setDesign(data.design);
-        alert('Design saved successfully!');
-        
+        showNotification('Design saved successfully!', 'success');
+
         // Navigate to the design URL if this was a new design
         if (!design._id && data.design._id) {
           navigate(`/studio/${data.design._id}`);
         }
       } else {
-        alert('Failed to save design');
+        showNotification('Failed to save design', 'error');
       }
     } catch (error) {
       console.error('Save error:', error);
-      alert('Error saving design');
+      showNotification('Error saving design', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -166,6 +172,15 @@ const DesignStudio = () => {
             </button>
           </div>
         </div>
+
+        {/* Inline notification banner (non-blocking) */}
+        {notification.visible && (
+          <div className={`mt-4 rounded-md p-3 ${notification.type === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className="text-sm font-medium" style={{ color: notification.type === 'success' ? '#065f46' : '#7f1d1d' }}>
+              {notification.message}
+            </div>
+          </div>
+        )}
 
         {/* Front/Back Toggle */}
         <div className="mt-4 flex items-center space-x-4">
@@ -232,10 +247,7 @@ const DesignStudio = () => {
         <SendDesignModal
           design={design}
           onClose={() => setShowSendModal(false)}
-          onSend={() => {
-            setShowSendModal(false);
-            alert('Design sent successfully!');
-          }}
+          onSend={() => { setShowSendModal(false) }}
         />
       )}
     </div>

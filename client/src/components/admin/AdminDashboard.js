@@ -199,6 +199,9 @@ const AdminDashboard = () => {
                       <div className="text-sm text-gray-500">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </div>
+                      <div className="text-sm text-gray-500">
+                        <strong>Quantity:</strong> {order.orderInfo?.quantity ?? 1}
+                      </div>
                     </div>
                   </div>
                 </td>
